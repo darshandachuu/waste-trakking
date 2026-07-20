@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recycling Tracking - WasteTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/dashboard" class="nav-logo">
+                <span class="logo-icon">&#128465;</span> WasteTracker
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/waste/add">Add Waste</a>
+                <a href="/waste/history">History</a>
+                <a href="/recycling/track" class="active">Recycling</a>
+                <a href="/reports">Reports</a>
+                <span class="user-info">&#128100; {{ session.user_name }}</span>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <h1>Recycling Tracking</h1>
+            <p>Track the recycling status of your waste records</p>
+        </div>
+
+        <div class="table-card">
+            {% if records %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Waste Type</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Recorded Date</th>
+                            <th>Recycling Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>#{{ record.Waste_ID }}</td>
+                            <td>{{ record.Waste_Type }}</td>
+                            <td><span class="badge badge-{{ record.Waste_Category|lower|replace(' ', '-') }}">{{ record.Waste_Category }}</span></td>
+                            <td>{{ record.Quantity }} {{ record.Unit }}</td>
+                            <td>{{ record.Date_Recorded.strftime('%Y-%m-%d') if record.Date_Recorded else 'N/A' }}</td>
+                            <td>
+                                {% if record.Recycling_Status %}
+                                    <span class="status status-{{ record.Recycling_Status|lower|replace(' ', '-') }}">{{ record.Recycling_Status }}</span>
+                                {% else %}
+                                    <span class="status status-pending">Not Tracked</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="/recycling/track" class="inline-form">
+                                    <input type="hidden" name="waste_id" value="{{ record.Waste_ID }}">
+                                    <select name="status" required>
+                                        <option value="Pending" {% if record.Recycling_Status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="In Progress" {% if record.Recycling_Status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Completed" {% if record.Recycling_Status == 'Completed' %}selected{% endif %}>Completed</option>
+                                        <option value="Failed" {% if record.Recycling_Status == 'Failed' %}selected{% endif %}>Failed</option>
+                                    </select>
+                                    <input type="text" name="notes" placeholder="Notes" value="{{ record.Notes if record.Notes else '' }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="no-data">No waste records to track. <a href="/waste/add">Add waste records first</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

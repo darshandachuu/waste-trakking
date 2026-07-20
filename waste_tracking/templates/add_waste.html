@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Waste - WasteTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/dashboard" class="nav-logo">
+                <span class="logo-icon">&#128465;</span> WasteTracker
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/waste/add" class="active">Add Waste</a>
+                <a href="/waste/history">History</a>
+                <a href="/recycling/track">Recycling</a>
+                <a href="/reports">Reports</a>
+                <span class="user-info">&#128100; {{ session.user_name }}</span>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <h1>Record Waste Details</h1>
+            <p>Fill in the details below to add a new waste record</p>
+        </div>
+
+        <div class="form-card">
+            <form method="POST" action="/waste/add" id="wasteForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="waste_type">Waste Type *</label>
+                        <select id="waste_type" name="waste_type" required>
+                            <option value="">Select Waste Type</option>
+                            <option value="Food Waste">Food Waste</option>
+                            <option value="Paper">Paper</option>
+                            <option value="Glass">Glass</option>
+                            <option value="Metal">Metal</option>
+                            <option value="Plastic Bottles">Plastic Bottles</option>
+                            <option value="Plastic Bags">Plastic Bags</option>
+                            <option value="Cardboard">Cardboard</option>
+                            <option value="Batteries">Batteries</option>
+                            <option value="E-Waste">E-Waste</option>
+                            <option value="Textiles">Textiles</option>
+                            <option value="Diapers">Diapers</option>
+                            <option value="Garden Waste">Garden Waste</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="waste_category">Category *</label>
+                        <select id="waste_category" name="waste_category" required>
+                            <option value="">Select Category</option>
+                            <option value="Biodegradable">Biodegradable</option>
+                            <option value="Recyclable">Recyclable</option>
+                            <option value="Non-Recyclable">Non-Recyclable</option>
+                            <option value="Electronic Waste">Electronic Waste</option>
+                            <option value="Plastic Waste">Plastic Waste</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantity">Quantity *</label>
+                        <input type="number" id="quantity" name="quantity" step="0.1" min="0.1" required placeholder="e.g., 2.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="unit">Unit</label>
+                        <select id="unit" name="unit">
+                            <option value="kg">Kilograms (kg)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="pieces">Pieces</option>
+                            <option value="bags">Bags</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Describe the waste (optional)"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Record</button>
+                    <a href="/waste/history" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="info-cards">
+            <h3>Waste Categories Guide</h3>
+            <div class="info-grid">
+                <div class="info-card bio">
+                    <strong>&#127793; Biodegradable</strong>
+                    <p>Food scraps, garden waste, paper, cotton. These decompose naturally.</p>
+                </div>
+                <div class="info-card recycle">
+                    <strong>&#9851; Recyclable</strong>
+                    <p>Paper, glass, metal, cardboard. Can be processed and reused.</p>
+                </div>
+                <div class="info-card non-recycle">
+                    <strong>&#128465; Non-Recyclable</strong>
+                    <p>Diapers, sanitary products, contaminated materials.</p>
+                </div>
+                <div class="info-card e-waste">
+                    <strong>&#128187; Electronic Waste</strong>
+                    <p>Batteries, phones, computers, circuit boards.</p>
+                </div>
+                <div class="info-card plastic">
+                    <strong>&#128230; Plastic Waste</strong>
+                    <p>Bottles, bags, containers, packaging materials.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

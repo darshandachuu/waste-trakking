@@ -1,0 +1,195 @@
+============================================
+WASTE SEGREGATION AND RECYCLING TRACKING SYSTEM
+Installation Guide
+============================================
+
+1. PREREQUISITES
+-----------------
+Before installing, ensure you have:
+- Python 3.7 or higher
+- MySQL Server 5.7 or higher
+- pip (Python package manager)
+- Visual Studio Code (recommended IDE)
+
+2. DATABASE SETUP
+-----------------
+a) Open MySQL Command Line Client or MySQL Workbench
+
+b) Run the database schema script:
+   Source the file: database/schema.sql
+   
+   Or run these commands:
+   
+   CREATE DATABASE IF NOT EXISTS waste_tracking_db;
+   USE waste_tracking_db;
+   
+   Then copy and paste the contents of database/schema.sql
+
+c) The script will create all required tables and insert sample data.
+
+3. INSTALL PYTHON DEPENDENCIES
+-------------------------------
+Open terminal/command prompt in the project folder:
+
+   cd waste_tracking
+   pip install -r requirements.txt
+
+4. CONFIGURE DATABASE CONNECTION
+---------------------------------
+Open app.py and verify the DB_CONFIG section:
+
+   DB_CONFIG = {
+       'host': 'localhost',
+       'user': 'root',        <-- your MySQL username
+       'password': '',        <-- your MySQL password
+       'database': 'waste_tracking_db'
+   }
+
+Update the 'user' and 'password' fields to match your MySQL credentials.
+
+5. RUN THE APPLICATION
+-----------------------
+From the waste_tracking directory:
+
+   python app.py
+
+The application will start at: http://127.0.0.1:5000
+
+6. ACCESS THE APPLICATION
+---------------------------
+Open your browser and go to:
+   http://127.0.0.1:5000
+
+User Login (after registering):
+   - Register a new account at /register
+   - Or use sample data: john@example.com / password123
+
+Admin Login:
+   - URL: http://127.0.0.1:5000/admin/login
+   - Username: admin
+   - Password: admin123
+
+7. PROJECT STRUCTURE
+---------------------
+waste_tracking/
+|-- app.py                  (Flask application - all routes)
+|-- requirements.txt        (Python dependencies)
+|-- database/
+|   |-- schema.sql          (MySQL database schema + sample data)
+|-- templates/
+|   |-- home.html           (Landing page)
+|   |-- login.html          (User login)
+|   |-- register.html       (User registration)
+|   |-- admin_login.html    (Admin login)
+|   |-- user_dashboard.html (User dashboard with charts)
+|   |-- add_waste.html      (Add waste record form)
+|   |-- waste_history.html  (View waste history)
+|   |-- recycling_track.html(Track recycling status)
+|   |-- reports.html        (User reports & analytics)
+|   |-- admin_dashboard.html(Admin dashboard)
+|   |-- admin_users.html    (Manage users)
+|   |-- admin_records.html  (Manage waste records)
+|   |-- admin_reports.html  (System-wide reports)
+|-- static/
+    |-- css/
+    |   |-- style.css       (All styling)
+    |-- js/
+    |   |-- main.js         (Form validation & utilities)
+    |-- images/             (Image assets)
+
+8. FEATURES
+------------
+USER MODULE:
+- User Registration & Login
+- Record waste details (type, category, quantity)
+- Classify waste into 5 categories
+- View complete waste history with search/filter
+- Track recycling activities (Pending, In Progress, Completed, Failed)
+- View reports with charts and analytics
+
+ADMIN MODULE:
+- Admin Login (secure panel)
+- Dashboard with system-wide analytics
+- Manage user records (view, delete)
+- Monitor all waste data across users
+- View recycling reports
+- Search and filter records by category, status, and user
+- Generate comprehensive reports with Chart.js visualizations
+
+9. TEST CASES
+--------------
+Test Case 1: User Registration
+- Navigate to /register
+- Fill in: Name, Email, Phone, Password
+- Verify: Redirects to login with success message
+
+Test Case 2: User Login
+- Navigate to /login
+- Enter valid credentials
+- Verify: Redirects to user dashboard
+
+Test Case 3: Add Waste Record
+- Login as user
+- Click "Add Waste"
+- Select waste type, category, enter quantity
+- Verify: Record appears in waste history
+
+Test Case 4: Waste History Search
+- Navigate to waste history
+- Use search or category filter
+- Verify: Only matching records are shown
+
+Test Case 5: Recycling Tracking
+- Navigate to recycling tracking page
+- Update status for a waste record
+- Verify: Status changes are reflected
+
+Test Case 6: Reports
+- Navigate to reports page
+- Verify: Charts display correct data
+- Verify: Category breakdown table is accurate
+
+Test Case 7: Admin Dashboard
+- Login as admin (admin/admin123)
+- Verify: All statistics are correct
+- Verify: Charts show system-wide data
+
+Test Case 8: Admin User Management
+- Navigate to admin users page
+- Delete a user
+- Verify: User and their records are removed
+
+Test Case 9: Form Validation
+- Try submitting forms with empty required fields
+- Verify: Error messages are displayed
+- Verify: Forms are not submitted
+
+Test Case 10: Responsive Design
+- Resize browser window
+- Verify: Layout adapts to mobile/tablet/desktop
+
+10. DATABASE SCHEMA
+--------------------
+Tables:
+- users (User_ID, User_Name, Email, Phone_Number, Address, Password)
+- admin (Admin_ID, Username, Password)
+- waste_records (Waste_ID, User_ID FK, Waste_Type, Waste_Category, Quantity, Unit, Description)
+- recycling (Recycling_ID, Waste_ID FK, Recycling_Status, Recycling_Date, Notes)
+
+Relationships:
+- waste_records.User_ID -> users.User_ID (Foreign Key, CASCADE DELETE)
+- recycling.Waste_ID -> waste_records.Waste_ID (Foreign Key, CASCADE DELETE)
+
+11. TECHNOLOGIES USED
+-----------------------
+Frontend:  HTML5, CSS3, JavaScript (ES6)
+Backend:   Python Flask 3.0
+Database:  MySQL 5.7+
+Charts:    Chart.js 4.4
+Security:  Werkzeug (Password Hashing)
+IDE:       Visual Studio Code
+
+============================================
+Waste Segregation and Recycling Tracking System
+MCA DBMS Mini Project
+============================================

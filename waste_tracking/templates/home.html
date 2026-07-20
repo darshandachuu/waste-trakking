@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Tracking System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="home-page">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-icon">&#128465;</span> WasteTracker
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+                <a href="/admin/login">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Waste Segregation & Recycling Tracking System</h1>
+            <p>Track your waste, monitor recycling activities, and contribute to a sustainable environment. Record, classify, and manage your waste efficiently.</p>
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary btn-lg">Get Started</a>
+                <a href="/login" class="btn btn-outline btn-lg">Login</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">&#9851;</div>
+                    <h3>Waste Classification</h3>
+                    <p>Classify waste into Biodegradable, Recyclable, Non-Recyclable, E-Waste, and Plastic categories.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128200;</div>
+                    <h3>Track Recycling</h3>
+                    <p>Monitor the status of your recycling activities from pending to completed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128202;</div>
+                    <h3>Reports & Analytics</h3>
+                    <p>View detailed charts and graphs about your waste generation and recycling progress.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128737;</div>
+                    <h3>Secure System</h3>
+                    <p>Secure authentication system to protect your data and privacy.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128196;</div>
+                    <h3>Waste History</h3>
+                    <p>View complete history of all your waste records with search and filter options.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#127758;</div>
+                    <h3>Environmental Impact</h3>
+                    <p>Track your contribution towards environmental sustainability.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="container">
+            <h2 class="section-title light">Waste Categories We Track</h2>
+            <div class="categories-grid">
+                <div class="category-card bio">
+                    <h4>Biodegradable</h4>
+                    <p>Food waste, garden waste, organic materials</p>
+                </div>
+                <div class="category-card recycle">
+                    <h4>Recyclable</h4>
+                    <p>Paper, glass, metal, cardboard</p>
+                </div>
+                <div class="category-card non-recycle">
+                    <h4>Non-Recyclable</h4>
+                    <p>Diapers, sanitary products, mixed materials</p>
+                </div>
+                <div class="category-card e-waste">
+                    <h4>E-Waste</h4>
+                    <p>Batteries, electronics, circuit boards</p>
+                </div>
+                <div class="category-card plastic">
+                    <h4>Plastic</h4>
+                    <p>Bottles, bags, containers, packaging</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>Start Tracking Your Waste Today</h2>
+            <p>Join our community and make a positive impact on the environment.</p>
+            <a href="/register" class="btn btn-primary btn-lg">Create Free Account</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Waste Segregation and Recycling Tracking System. DBMS Mini Project.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

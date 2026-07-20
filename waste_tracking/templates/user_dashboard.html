@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - WasteTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/dashboard" class="nav-logo">
+                <span class="logo-icon">&#128465;</span> WasteTracker
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/waste/add">Add Waste</a>
+                <a href="/waste/history">History</a>
+                <a href="/recycling/track">Recycling</a>
+                <a href="/reports">Reports</a>
+                <span class="user-info">&#128100; {{ session.user_name }}</span>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <h1>My Dashboard</h1>
+            <p>Welcome back, {{ session.user_name }}!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-icon">&#128203;</div>
+                <div class="stat-info">
+                    <h3>{{ total_records }}</h3>
+                    <p>Total Records</p>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">&#9851;</div>
+                <div class="stat-info">
+                    <h3>{{ total_waste }} kg</h3>
+                    <p>Total Waste</p>
+                </div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">&#9889;</div>
+                <div class="stat-info">
+                    <h3>{{ recycled_count }}</h3>
+                    <p>Recycled</p>
+                </div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-icon">&#128200;</div>
+                <div class="stat-info">
+                    <h3>{% if total_waste > 0 %}{{ ((recycled_count / total_waste * 100) if total_waste else 0)|round(1) }}%{% else %}0%{% endif %}</h3>
+                    <p>Recycle Rate</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Waste by Category</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Monthly Waste Trend</h3>
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Recent Waste Records</h3>
+            {% if recent_records %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Waste Type</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Recycling Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_records %}
+                        <tr>
+                            <td>{{ record.Waste_Type }}</td>
+                            <td><span class="badge badge-{{ record.Waste_Category|lower|replace(' ', '-') }}">{{ record.Waste_Category }}</span></td>
+                            <td>{{ record.Quantity }} {{ record.Unit }}</td>
+                            <td>{{ record.Date_Recorded.strftime('%Y-%m-%d') if record.Date_Recorded else 'N/A' }}</td>
+                            <td>
+                                {% if record.Recycling_Status %}
+                                    <span class="status status-{{ record.Recycling_Status|lower|replace(' ', '-') }}">{{ record.Recycling_Status }}</span>
+                                {% else %}
+                                    <span class="status status-pending">Not Tracked</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="no-data">No waste records yet. <a href="/waste/add">Add your first record</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const chartData = {{ monthly_data|tojson }};
+        const wasteByType = {{ waste_by_type|tojson }};
+
+        // Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: wasteByType.map(d => d.Waste_Category),
+                datasets: [{
+                    data: wasteByType.map(d => parseFloat(d.total_qty)),
+                    backgroundColor: ['#2ecc71', '#3498db', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Line Chart
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        const reversedData = [...chartData].reverse();
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: reversedData.map(d => d.month),
+                datasets: [{
+                    label: 'Waste (kg)',
+                    data: reversedData.map(d => parseFloat(d.total)),
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52,152,219,0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

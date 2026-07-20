@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Records - Admin | WasteTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-page admin-page">
+    <nav class="navbar admin-nav">
+        <div class="nav-container">
+            <a href="/admin/dashboard" class="nav-logo">
+                <span class="logo-icon">&#128737;</span> Admin Panel
+            </a>
+            <div class="nav-links">
+                <a href="/admin/dashboard">Dashboard</a>
+                <a href="/admin/users">Users</a>
+                <a href="/admin/records" class="active">Records</a>
+                <a href="/admin/reports">Reports</a>
+                <span class="user-info">&#128100; {{ session.admin_username }}</span>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <h1>Waste Records</h1>
+            <p>Monitor all waste records across users</p>
+        </div>
+
+        <div class="filter-bar">
+            <form method="GET" action="/admin/records" class="filter-form">
+                <input type="text" name="search" placeholder="Search..." value="{{ search }}">
+                <select name="category">
+                    <option value="">All Categories</option>
+                    <option value="Biodegradable" {% if category == 'Biodegradable' %}selected{% endif %}>Biodegradable</option>
+                    <option value="Recyclable" {% if category == 'Recyclable' %}selected{% endif %}>Recyclable</option>
+                    <option value="Non-Recyclable" {% if category == 'Non-Recyclable' %}selected{% endif %}>Non-Recyclable</option>
+                    <option value="Electronic Waste" {% if category == 'Electronic Waste' %}selected{% endif %}>Electronic Waste</option>
+                    <option value="Plastic Waste" {% if category == 'Plastic Waste' %}selected{% endif %}>Plastic Waste</option>
+                </select>
+                <select name="status">
+                    <option value="">All Status</option>
+                    <option value="Pending" {% if status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Failed" {% if status == 'Failed' %}selected{% endif %}>Failed</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/admin/records" class="btn btn-outline">Clear</a>
+            </form>
+        </div>
+
+        <div class="table-card">
+            {% if records %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Waste Type</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Recycling</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>#{{ record.Waste_ID }}</td>
+                            <td>{{ record.User_Name }}</td>
+                            <td>{{ record.Waste_Type }}</td>
+                            <td><span class="badge badge-{{ record.Waste_Category|lower|replace(' ', '-') }}">{{ record.Waste_Category }}</span></td>
+                            <td>{{ record.Quantity }} {{ record.Unit }}</td>
+                            <td>{{ record.Date_Recorded.strftime('%Y-%m-%d') if record.Date_Recorded else 'N/A' }}</td>
+                            <td>
+                                {% if record.Recycling_Status %}
+                                    <span class="status status-{{ record.Recycling_Status|lower|replace(' ', '-') }}">{{ record.Recycling_Status }}</span>
+                                {% else %}
+                                    <span class="status status-pending">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="/admin/records/delete/{{ record.Waste_ID }}" style="display:inline" onsubmit="return confirm('Delete this record?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="no-data">No records found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

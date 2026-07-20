@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - WasteTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/dashboard" class="nav-logo">
+                <span class="logo-icon">&#128465;</span> WasteTracker
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/waste/add">Add Waste</a>
+                <a href="/waste/history">History</a>
+                <a href="/recycling/track">Recycling</a>
+                <a href="/reports" class="active">Reports</a>
+                <span class="user-info">&#128100; {{ session.user_name }}</span>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Reports & Analytics</h1>
+            <p>Comprehensive view of your waste management activities</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card green">
+                <div class="stat-icon">&#9851;</div>
+                <div class="stat-info">
+                    <h3>{{ total_waste }} kg</h3>
+                    <p>Total Waste Generated</p>
+                </div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-icon">&#128196;</div>
+                <div class="stat-info">
+                    <h3>{{ recycled_total }}</h3>
+                    <p>Items Recycled</p>
+                </div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">&#128200;</div>
+                <div class="stat-info">
+                    <h3>{{ recycle_rate }}%</h3>
+                    <p>Recycling Rate</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Waste by Category</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Monthly Waste Trend</h3>
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Recycling Status Distribution</h3>
+                <canvas id="recyclingChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Top Waste Types</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Detailed Category Breakdown</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Quantity</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in category_data %}
+                        <tr>
+                            <td><span class="badge badge-{{ item.Waste_Category|lower|replace(' ', '-') }}">{{ item.Waste_Category }}</span></td>
+                            <td>{{ item.total }} kg</td>
+                            <td>{% if total_waste > 0 %}{{ ((item.total / total_waste) * 100)|round(1) }}%{% else %}0%{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categoryData = {{ category_data|tojson }};
+        const monthlyData = {{ monthly_data|tojson }};
+        const recyclingData = {{ recycling_data|tojson }};
+        const topWaste = {{ top_waste|tojson }};
+
+        // Pie Chart
+        new Chart(document.getElementById('pieChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: categoryData.map(d => d.Waste_Category),
+                datasets: [{ data: categoryData.map(d => parseFloat(d.total)), backgroundColor: ['#2ecc71', '#3498db', '#e74c3c', '#f39c12', '#9b59b6'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Line Chart
+        const reversedMonthly = [...monthlyData].reverse();
+        new Chart(document.getElementById('lineChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: reversedMonthly.map(d => d.month),
+                datasets: [{ label: 'Waste (kg)', data: reversedMonthly.map(d => parseFloat(d.total)), borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        // Recycling Chart
+        new Chart(document.getElementById('recyclingChart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: recyclingData.map(d => d.Recycling_Status),
+                datasets: [{ data: recyclingData.map(d => parseInt(d.count)), backgroundColor: ['#2ecc71', '#3498db', '#f39c12', '#e74c3c'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Bar Chart
+        new Chart(document.getElementById('barChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: topWaste.map(d => d.Waste_Type),
+                datasets: [{ label: 'Quantity (kg)', data: topWaste.map(d => parseFloat(d.total)), backgroundColor: '#1abc9c' }]
+            },
+            options: { responsive: true, indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
